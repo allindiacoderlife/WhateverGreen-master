@@ -1,20 +1,47 @@
-name: Sync with Upstream
+name: Build WhateverGreen
 
 on:
   push:
-    branches:
-      - main
+    branches: [ "*" ]
+  pull_request:
+    branches: [ "*" ]
   workflow_dispatch:
 
-jobs:
-  sync:
-    runs-on: ubuntu-latest
+env:
+  PROJECT_TYPE: KEXT
 
+jobs:
+  build:
+    name: Build Kext
+    runs-on: macos-latest
+    env:
+      JOB_TYPE: BUILD
     steps:
-    - name: Sync with Upstream
-      env:
-        PAT: ${{ secrets.PAT }}
-      run: |
-        git clone --bare https://github.com/lshbluesky/WhateverGreen.git upstream-bare
-        cd upstream-bare
-        git push --mirror https://x-access-token:${PAT}@github.com/lshbluesky/WhateverGreen-Mirror.git
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Checkout MacKernelSDK
+        uses: actions/checkout@v4
+        with:
+          repository: acidanthera/MacKernelSDK
+          path: MacKernelSDK
+
+      - name: CI Bootstrap
+        run: |
+          src=$(/usr/bin/curl -Lfs https://raw.githubusercontent.com/acidanthera/ocbuild/master/ci-bootstrap.sh) && eval "$src" || exit 1
+
+      - name: Lilu Bootstrap
+        run: |
+          src=$(/usr/bin/curl -Lfs https://raw.githubusercontent.com/acidanthera/Lilu/master/Lilu/Scripts/bootstrap.sh) && eval "$src" || exit 1
+
+      - name: Build Debug Configuration
+        run: xcodebuild -jobs 1 -configuration Debug
+
+      - name: Build Release Configuration
+        run: xcodebuild -jobs 1 -configuration Release
+
+      - name: Upload Built Kexts
+        uses: actions/upload-artifact@v4
+        with:
+          name: WhateverGreen-Artifacts
+          path: build/*/*.zip
