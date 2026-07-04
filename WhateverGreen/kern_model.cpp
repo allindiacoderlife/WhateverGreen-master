@@ -745,6 +745,10 @@ static constexpr Model dev68e1[] {
 	{Model::DetectDef, 0x0000, 0x0000, 0x0000, "ATI Radeon HD 5450"}
 };
 
+static constexpr Model dev68f9[] {
+	{Model::DetectDef, 0x0000, 0x0000, 0x0000, "ATI Radeon HD 5450"}
+};
+
 static constexpr Model dev6920[] {
 	{Model::DetectSub, 0x106b, 0x014c, 0x0000, "AMD Radeon R9 M395"},
 	{Model::DetectDef, 0x0000, 0x0000, 0x0000, "AMD Radeon R9 M395"}
@@ -868,6 +872,7 @@ static constexpr DevicePair devices[] {
 	{0x68d9, dev68d9, arrsize(dev68d9)},
 	{0x68e0, dev68e0, arrsize(dev68e0)},
 	{0x68e1, dev68e1, arrsize(dev68e1)},
+	{0x68f9, dev68f9, arrsize(dev68f9)},
 	{0x6920, dev6920, arrsize(dev6920)},
 	{0x6921, dev6921, arrsize(dev6921)},
 	{0x6938, dev6938, arrsize(dev6938)},
